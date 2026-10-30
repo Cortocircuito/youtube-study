@@ -51,9 +51,9 @@ def requested_languages(languages: str) -> list[str]:
 
 
 def download_languages_for(url: str, languages: str) -> str:
-    """Pick a single download language (es/en) from the video's original language when known."""
+    """Pick one source caption track (es/en, preferably -orig) when known."""
     detected = detect_source_language(url)
-    if detected in ("es", "en"):
+    if detected and detected.removesuffix("-orig").split("-", 1)[0] in ("es", "en"):
         return detected
     return languages
 

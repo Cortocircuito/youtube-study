@@ -88,6 +88,24 @@ def test_choose_subtitle_uses_translation_before_english_fallback(tmp_path: Path
     assert selected.reason == "traducción automática en idioma solicitado"
 
 
+def test_choose_subtitle_does_not_confuse_english_original_with_translated_key(tmp_path: Path) -> None:
+    video_id = "vid"
+    write_vtt(tmp_path, video_id, "en-orig", "original english")
+    info = {
+        "automatic_captions": {
+            "en": [{"ext": "vtt", "is_translation": True, "source_language": "ar"}],
+            "en-orig": [{"ext": "vtt", "source_language": "en"}],
+        }
+    }
+
+    selected = choose_subtitle(tmp_path, video_id, ["es"], info=info)
+
+    assert selected.path.name == "vid.en-orig.vtt"
+    assert selected.language == "en-orig"
+    assert selected.is_translation is False
+    assert selected.source_language == "en"
+
+
 def test_choose_subtitle_detects_translation_from_ytdlp_url_metadata(tmp_path: Path) -> None:
     video_id = "vid"
     write_vtt(tmp_path, video_id, "es", "translated")
@@ -319,7 +337,7 @@ def test_download_subtitles_requests_exactly_the_requested_languages(monkeypatch
     assert captured["subtitleslangs"] == ["es-419", "es"]
 
 
-def test_detect_source_language_returns_base_language(monkeypatch) -> None:
+def test_detect_source_language_falls_back_to_base_language_without_caption_inventory(monkeypatch) -> None:
     class FakeYoutubeDL:
         def __init__(self, opts: dict[str, object]) -> None:
             pass
@@ -333,6 +351,56 @@ def test_detect_source_language_returns_base_language(monkeypatch) -> None:
         def extract_info(self, url: str, download: bool) -> dict[str, object]:
             assert download is False
             return {"id": "vid", "language": "en-US"}
+
+    monkeypatch.setattr("src.youtube_study.downloader.YoutubeDL", FakeYoutubeDL)
+
+    assert detect_source_language("https://example.test/video") == "en"
+
+
+def test_detect_source_language_prefers_original_automatic_caption_key(monkeypatch) -> None:
+    class FakeYoutubeDL:
+        def __init__(self, opts: dict[str, object]) -> None:
+            pass
+
+        def __enter__(self) -> "FakeYoutubeDL":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def extract_info(self, url: str, download: bool) -> dict[str, object]:
+            return {
+                "id": "vid",
+                "language": "en-US",
+                "automatic_captions": {
+                    "en-orig": [{"ext": "vtt", "url": "https://example.test?lang=en"}],
+                    "en": [{"ext": "vtt", "url": "https://example.test?lang=ar&tlang=en"}],
+                },
+            }
+
+    monkeypatch.setattr("src.youtube_study.downloader.YoutubeDL", FakeYoutubeDL)
+
+    assert detect_source_language("https://example.test/video") == "en-orig"
+
+
+def test_detect_source_language_prefers_manual_caption_over_automatic_original(monkeypatch) -> None:
+    class FakeYoutubeDL:
+        def __init__(self, opts: dict[str, object]) -> None:
+            pass
+
+        def __enter__(self) -> "FakeYoutubeDL":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+        def extract_info(self, url: str, download: bool) -> dict[str, object]:
+            return {
+                "id": "vid",
+                "language": "en-US",
+                "subtitles": {"en": [{"ext": "vtt"}]},
+                "automatic_captions": {"en-orig": [{"ext": "vtt"}]},
+            }
 
     monkeypatch.setattr("src.youtube_study.downloader.YoutubeDL", FakeYoutubeDL)
 

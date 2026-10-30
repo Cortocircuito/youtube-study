@@ -471,7 +471,15 @@ def test_process_video_passes_download_options_and_generates_selected_video(monk
 
 
 @pytest.mark.parametrize(
-    ("detected", "expected"), [("es", "es"), ("en", "en"), ("fr", "es-419, es"), (None, "es-419, es")]
+    ("detected", "expected"),
+    [
+        ("es", "es"),
+        ("es-orig", "es-orig"),
+        ("en", "en"),
+        ("en-orig", "en-orig"),
+        ("fr", "es-419, es"),
+        (None, "es-419, es"),
+    ],
 )
 def test_process_video_downloads_single_detected_language(
     monkeypatch, tmp_path: Path, detected: str | None, expected: str

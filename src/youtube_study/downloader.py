@@ -78,8 +78,40 @@ def _recover_partial_download(url: str, out_dir: Path, exc: Exception) -> dict[s
     return info
 
 
+def _source_subtitle_key(info: dict[str, Any], source_language: str) -> str:
+    """Return the best yt-dlp key for the source track, preferring manual and -orig captions."""
+    source_base = _language_base(source_language)
+    subtitles = info.get("subtitles")
+    if isinstance(subtitles, dict):
+        manual = [
+            language
+            for language, formats in subtitles.items()
+            if isinstance(language, str) and _language_base(language) == source_base and _has_vtt_format(formats)
+        ]
+        if manual:
+            return min(manual, key=lambda language: (_language_rank(language, source_language), language))
+
+    automatic = info.get("automatic_captions")
+    if isinstance(automatic, dict):
+        original_key = f"{source_base}-orig"
+        if original_key in automatic and _has_vtt_format(automatic[original_key]):
+            return original_key
+        original = [
+            language
+            for language, formats in automatic.items()
+            if isinstance(language, str)
+            and language.endswith("-orig")
+            and _language_base(language) == source_base
+            and _has_vtt_format(formats)
+        ]
+        if original:
+            return min(original)
+
+    return source_base
+
+
 def detect_source_language(url: str) -> str | None:
-    """Detect the video's original language with a metadata-only request (no subtitles)."""
+    """Detect the best subtitle key for the video's original language without downloading captions."""
     opts: dict[str, Any] = {
         "skip_download": True,
         "quiet": True,
@@ -97,7 +129,7 @@ def detect_source_language(url: str) -> str | None:
         return None
     language = info.get("language")
     if isinstance(language, str) and language.strip():
-        return _language_base(language.strip())
+        return _source_subtitle_key(info, language.strip())
     return None
 
 
@@ -188,6 +220,9 @@ def _candidate_path(video_dir: Path, video_id: str, language: str) -> Path | Non
     if exact.exists():
         return exact
     matches = sorted(video_dir.glob(f"{video_id}.{language}*.vtt"))
+    if not language.endswith("-orig"):
+        original_prefix = f"{video_id}.{language}-orig"
+        matches = [path for path in matches if not path.name.startswith(original_prefix)]
     return matches[0] if matches else None
 
 
