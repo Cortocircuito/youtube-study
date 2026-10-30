@@ -45,7 +45,7 @@ El reporte usa promedio macro para que un dominio no oculte otro. También compa
 
 `tests/fixtures/quality_baseline.v3.json` registra el mejor comportamiento revisado hasta el momento. No representa un objetivo final: su función es impedir regresiones mientras permite mejorar cualquier métrica. Un hash enlaza el baseline con el JSON del corpus y los VTT exactos para impedir comparaciones entre revisiones diferentes.
 
-Para inspeccionar el reporte actual:
+Ejecutar los comandos desde la raíz del repositorio, con el entorno virtual activado. Para inspeccionar el reporte actual:
 
 ```bash
 python -m src.youtube_study.quality tests/fixtures/quality_corpus.v2.json
@@ -67,8 +67,6 @@ El análisis reconstruye unidades textuales desde cues incompletos antes de sele
 
 El filtro de ruido sólo afecta al material de estudio. Los cues originales permanecen en `AnalysisResult` y en las transcripciones exportadas. Para reducir falsos positivos, una unidad sólo se descarta cuando combina varias señales de producción, por ejemplo promoción explícita del canal, revisión de audio o una transición vacía. Las muletillas aisladas se penalizan durante la selección, pero no se eliminan ni se reescriben.
 
-Después de la reconstrucción, `noisy_energy.noise_rule_violation_rate` es `0.0`. La fase de preguntas eliminó también las plantillas genéricas anotadas en los otros perfiles sin filtrar palabras válidas dentro de temas específicos.
-
 ## Conceptos compuestos
 
 El formato de análisis v3 extrae candidatos contiguos de una a tres palabras desde unidades informativas. La puntuación combina frecuencia normalizada, distribución temporal y, para frases compuestas, asociación entre sus componentes. Los filtros conservan términos individuales útiles, permiten conectores internos como `de` o `entre` y descartan acciones discursivas genéricas.
@@ -79,7 +77,7 @@ El formato de análisis v3 extrae candidatos contiguos de una a tres palabras de
 
 Las preguntas básicas se generan desde unidades explicativas y sólo una vez por fragmento fuente. El tema se toma de un concepto que aparece antes de la relación explicada, lo que favorece sujetos como `medidor enchufable` frente a términos incidentales de la misma oración.
 
-Las preguntas prácticas conservan una frase breve en orden textual, no una única palabra elegida por frecuencia. Las preguntas de comprensión sólo se crean cuando hay una causa o condición explícita y no es ya una recomendación. El corpus revisado contiene objetivos de comprensión y obtiene precisión, recall y F1 macro de `1.0`; estos valores corresponden únicamente a los cuatro fixtures sanitizados y no sustituyen la evaluación humana de videos largos.
+Las preguntas prácticas conservan una frase breve en orden textual, no una única palabra elegida por frecuencia. Las preguntas de comprensión sólo se crean cuando hay una causa o condición explícita y no es ya una recomendación. Las métricas del corpus sólo describen sus fixtures sanitizados: no sustituyen la evaluación humana de videos largos. Para conocer los resultados actuales, ejecutar el reporte en lugar de usar cifras históricas.
 
 ## Evaluación de videos largos
 

@@ -1,109 +1,34 @@
-# AGENTS.md
+# Instrucciones para trabajar en YouTube Study
 
-## Proyecto
+Aplicación Python local para estudiar videos mediante subtítulos y análisis extractivo, sin requerir servicios de IA.
 
-`youtube-study` es una aplicación Python para estudiar videos de YouTube a partir de sus transcripciones. El análisis actual es v2 y genera material extractivo con referencias temporales verificables.
+## Antes de cambiar código
 
-## Objetivo
+- Uso e instalación: [README.md](README.md).
+- Flujo, módulos y persistencia: [docs/architecture.md](docs/architecture.md).
+- Evaluación y fixtures: [docs/quality.md](docs/quality.md).
+- Trabajo pendiente: [PLAN.md](PLAN.md). No mantener otra lista de prioridades aquí.
 
-Permitir descargar subtítulos, limpiar la transcripción y generar material de estudio:
+## Reglas esenciales
 
-- `transcript.txt`
-- `summary.md`
-- `tools.md`
-- `concepts.md`
-- `questions.md`
-- `flashcards.md`
-- `study-guide.md`
-- `transcript.clean.txt`
-- `transcript.paragraphs.md`
-- `study.md`
-- `anki.csv`
+- Mantener compatible `python app.py "URL"` y el flujo local sin Ollama.
+- Usar un venv y las dependencias del proyecto, no el `yt-dlp` de apt.
+- No versionar materiales generados en `data/videos/`.
+- No leer transcripciones largas completas ni VTT o materiales de `data/videos/` completos salvo petición explícita. Usar búsquedas y fragmentos limitados.
+- Las lecturas de `library.json` no lo reparan ni reescriben; la recuperación es explícita mediante `rebuild-library`.
+- Una publicación interrumpida se completa repitiendo `study`, `analyze` o `export`. No añadir journals o rollback sin un requisito nuevo.
+- Conservar respuesta extractiva, timestamp y extracto fuente en preguntas y flashcards; nunca introducir respuestas placeholder.
+- Sin `webpage_url`, los exportadores deben mostrar un timestamp legible.
+- Incrementar `ANALYSIS_FORMAT_VERSION` ante cambios incompatibles en artefactos y permitir regeneración local mediante `analyze`.
+- Preferir módulos pequeños en `src/youtube_study/`.
+- Usar fixtures pequeños: las pruebas no deben descargar videos, leer datos reales de `data/`, usar servicios de IA, API keys o red.
+- Después de cambiar Python, ejecutar `./scripts/check.sh`; no reducir el umbral global de cobertura.
+- Ejecutar planes por fases cortas, con un máximo de cinco pasos antes de pausar.
 
-## Comandos principales
-
-Crear entorno de runtime y desarrollo:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
-```
-
-Analizar video:
-
-```bash
-python app.py study "URL" --lang "es-419,es" --out data/videos
-```
-
-Atajo equivalente:
-
-```bash
-python app.py "URL"
-```
-
-Comandos de biblioteca y búsqueda:
-
-```bash
-python app.py list
-python app.py show VIDEO_ID
-python app.py search "consulta" --video VIDEO_ID --limit 5 --context 1
-python app.py analyze VIDEO_ID
-python app.py export VIDEO_ID --format markdown|anki|all
-```
-
-Validación local equivalente a CI:
+## Validación
 
 ```bash
 ./scripts/check.sh
 ```
 
-## Estructura
-
-```txt
-app.py                          # entry point mínimo
-src/youtube_study/cli.py         # argumentos, comandos y salida
-src/youtube_study/service.py     # pipeline study, analyze y export
-src/youtube_study/downloader.py  # descarga subtítulos con yt-dlp
-src/youtube_study/transcript.py  # limpieza y transformación de VTT
-src/youtube_study/analyzer.py    # análisis heurístico
-src/youtube_study/study_models.py # modelos de evidencia y resultados
-src/youtube_study/artifacts.py    # staging y publicación atómica por archivo
-src/youtube_study/tool_catalog.* # catálogo versionado de herramientas
-src/youtube_study/library.py     # biblioteca local
-src/youtube_study/search.py      # búsqueda en transcripciones
-src/youtube_study/exporter.py    # artefactos Markdown, JSON y Anki
-.github/workflows/ci.yml         # validación automática en GitHub
-PLAN.md                          # roadmap futuro del proyecto
-```
-
-## Reglas de desarrollo
-
-- Mantener la app usable sin Ollama por ahora.
-- No depender del `yt-dlp` de `apt`; usar `requirements.txt` en un venv.
-- Los archivos generados en `data/videos/` no deben versionarse.
-- Las lecturas de `library.json` no deben repararlo ni reescribirlo; usar `rebuild-library` para recuperación explícita.
-- Una publicación interrumpida se completa repitiendo `study`, `analyze` o `export`; no añadir journals o rollback sin un requisito nuevo.
-- No leer archivos completos de `data/videos/`, `.vtt`, `transcript.txt` o transcripciones largas salvo petición explícita del usuario.
-- Para revisar transcripciones largas, usar búsquedas, fragmentos pequeños o comandos con límites.
-- Al ejecutar planes con `openplan`, avanzar por fases cortas y pausar después de máximo 5 pasos.
-- Preferir módulos pequeños dentro de `src/youtube_study/`.
-- Cada mejora debe mantener funcionando el comando `python app.py "URL"`.
-- Preguntas y flashcards deben conservar respuesta extractiva, timestamp y extracto fuente; no reintroducir respuestas placeholder.
-- Los exportadores deben degradar a timestamp legible cuando `webpage_url` no exista.
-- Los cambios incompatibles en artefactos deben incrementar `ANALYSIS_FORMAT_VERSION` y permitir regeneración local mediante `analyze`.
-- Después de cambios en código Python, ejecutar `./scripts/check.sh`.
-- La CI no debe descargar videos, leer datos reales de `data/`, ni usar Ollama, API keys o red; usar fixtures pequeños en `tests/`.
-
-## Prioridades actuales
-
-1. Mejorar la limpieza de subtítulos automáticos ruidosos con fixtures variados.
-2. Refinar la utilidad pedagógica de preguntas y conceptos sin introducir sesgos de dominio.
-3. Ampliar cobertura de tests de los módulos críticos manteniendo el umbral global actual.
-4. Mantener compatibilidad de regeneración entre versiones de análisis.
-5. Evaluar exportación PDF y búsqueda semántica solo después de estabilizar el flujo local.
-
-## Futuro
-
-Ollama queda reservado para una fase posterior. Está documentado en `PLAN.md`.
+Para cambios exclusivamente documentales, comprobar enlaces, rutas, comandos descritos y `git diff --check`; no es necesario repetir pruebas de Python sin cambios funcionales.

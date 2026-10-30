@@ -70,7 +70,7 @@ Los errores previstos —video inexistente, metadata local inválida, subtítulo
 
 Si una publicación se interrumpe, algunos archivos pueden pertenecer a generaciones distintas. Repite `study`, `analyze` o `export`, según corresponda, para completar la generación. Si `data/library.json` está dañado, los comandos de lectura no lo modifican: usa `python app.py rebuild-library`, que respalda el índice inválido antes de reconstruirlo desde `info.json` y `tools.json`.
 
-La descarga añade inglés como fallback cuando no figura entre los idiomas solicitados. La selección distingue subtítulos manuales, automáticos originales y traducciones usando la metadata de `yt-dlp`.
+Si se detecta que el idioma original es español o inglés, se solicita una pista de ese idioma, priorizando subtítulos manuales y después automáticos originales (`-orig`). En otros casos se usan los idiomas solicitados. La selección entre archivos disponibles distingue manuales, originales y traducciones mediante metadata; el fallback inglés no implica descargar automáticamente una pista inglesa adicional.
 
 ## Datos y archivos generados
 
@@ -108,7 +108,7 @@ El formato de análisis actual es **v3**. Las preguntas y flashcards contienen u
 
 ## Desarrollo
 
-La evaluación heurística usa un corpus sanitizado y una línea base versionada. Consulta [`QUALITY.md`](QUALITY.md) para conocer las métricas, inspeccionar el reporte y añadir casos sin usar datos reales ni red en CI.
+La evaluación heurística usa un corpus sanitizado y una línea base versionada. Consulta [la guía de calidad](docs/quality.md) para conocer las métricas, inspeccionar el reporte y añadir casos sin usar datos reales ni red en CI.
 
 Validación completa:
 
@@ -117,6 +117,12 @@ Validación completa:
 ```
 
 El script valida el CLI, formato, lint, compilación, tests y una cobertura mínima de 88 %.
+
+Documentación para contribuir:
+
+- [Arquitectura y persistencia](docs/architecture.md).
+- [Reglas para agentes](AGENTS.md).
+- [Trabajo pendiente](PLAN.md).
 
 El skill compartido para resumir videos está versionado en `.pi/skills/video-study-summary/`.
 
