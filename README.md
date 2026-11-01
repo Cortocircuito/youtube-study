@@ -63,8 +63,10 @@ Búsqueda, reanálisis y exportación:
 python app.py search "consulta"
 python app.py search "consulta" --video VIDEO_ID --limit 5 --context 1
 python app.py analyze VIDEO_ID
-python app.py export VIDEO_ID --format markdown|anki|all
+python app.py export VIDEO_ID --format all
 ```
+
+`--format` acepta `markdown`, `anki` o `all` (valor predeterminado).
 
 Los errores previstos —video inexistente, metadata local inválida, subtítulos no disponibles o argumentos no válidos— se imprimen sin traceback y el comando termina con código distinto de cero.
 
@@ -118,13 +120,23 @@ Validación completa:
 
 El script valida el CLI, formato, lint, compilación, tests y una cobertura mínima de 88 %.
 
-Documentación para contribuir:
+## Mapa de documentación
 
-- [Arquitectura y persistencia](docs/architecture.md).
-- [Reglas para agentes](AGENTS.md).
-- [Trabajo pendiente](PLAN.md).
+| Documento | Qué consultar |
+|---|---|
+| [README](README.md) | Instalación, comandos y flujo de estudio actual |
+| [Arquitectura](docs/architecture.md) | Módulos, persistencia y recuperación |
+| [Calidad](docs/quality.md) | Corpus, métricas y evaluación humana |
+| [Reglas para agentes](AGENTS.md) | Restricciones y validación al modificar el repositorio |
+| [Trabajo pendiente](PLAN.md) | Prioridades y fases del único plan activo |
+| [Skill de resumen](.pi/skills/video-study-summary/SKILL.md) | Instrucciones para que un agente resuma materiales de un video elegido |
 
-El skill compartido para resumir videos está versionado en `.pi/skills/video-study-summary/`.
+### Notas de investigación
+
+Se conservan como material de consulta, no como requisitos, dependencias ni instrucciones de instalación de YouTube Study. Sus herramientas externas y afirmaciones pueden requerir una nueva verificación antes de usarlas:
+
+- [Control de agentes desde el móvil en Xubuntu](research/guia-control-movil-xubuntu.md): configuración personal de acceso remoto, independiente de la aplicación.
+- [Harness engineering y plataformas](research/harness-engineering-plataformas-y-futuro.md): síntesis fechada sobre agentes y criterios de diseño; no describe la arquitectura implementada aquí.
 
 ## Integración continua
 

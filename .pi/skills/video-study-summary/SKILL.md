@@ -71,6 +71,9 @@ El video trata sobre <tema central en 2-4 líneas>.
 - Mention timestamps only when useful, not in every bullet.
 - If the generated `summary.md` is noisy, synthesize from multiple generated files.
 - Keep the final answer directly useful for studying.
+- Basa el resumen en los materiales consultados; si falta evidencia o hay ambigüedad, indícalo en vez de completar con suposiciones.
+- Si generas preguntas o flashcards, conserva respuesta extractiva, timestamp y fragmento fuente; no uses respuestas placeholder.
+- No sobrescribas los artefactos generados para redactar el resumen, salvo petición explícita del usuario.
 
 ## Optional follow-ups
 
