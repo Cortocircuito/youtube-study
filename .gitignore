@@ -32,6 +32,9 @@ data/library.json
 data/videos/
 data_run/
 
+# Local study notes combining multiple videos, grouped by topic
+/research/
+
 # Logs/temp
 *.log
 *.tmp
