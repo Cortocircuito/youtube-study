@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from .concepts import extract_concepts
+from .concepts import DISCOURSE_FILLERS, extract_concepts
 from .study_models import ANALYSIS_FORMAT_VERSION as _ANALYSIS_FORMAT_VERSION
 from .study_models import (
     AnalysisResult,
@@ -48,7 +48,11 @@ def full_text(cues: list[Cue]) -> str:
 
 def keywords(text: str, limit: int = 25) -> list[tuple[str, int]]:
     words = [word.strip(".-_") for word in re.findall(r"[a-záéíóúñü0-9][a-záéíóúñü0-9_.-]{2,}", text.lower())]
-    words = [word for word in words if word and word not in STOPWORDS and not word.isdigit()]
+    words = [
+        word
+        for word in words
+        if word and word not in STOPWORDS and word not in DISCOURSE_FILLERS and not word.isdigit()
+    ]
     return Counter(words).most_common(limit)
 
 

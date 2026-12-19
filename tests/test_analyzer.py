@@ -53,6 +53,37 @@ def test_concepts_exclude_fillers_and_false_positives() -> None:
     assert names.isdisjoint({"entonces", "ahora", "gente", "cosas", "sim"})
 
 
+def test_conversational_fillers_do_not_displace_topics_or_change_evidence() -> None:
+    cues = [
+        Cue("00:00:02", "Bueno, pues claro, yo creo que la inteligencia artificial ayuda."),
+        Cue("00:00:15", "O sea, digamos que la revisión de código evita errores."),
+        Cue("00:00:30", "Ehm, pues claro, la inteligencia artificial permite comparar modelos."),
+    ]
+    result = analyze_cues(cues)
+    concepts = {concept.name: concept for concept in result.concepts}
+    fillers = {"bueno", "pues", "claro", "creo", "sea", "digamos", "ehm"}
+    assert fillers.isdisjoint(dict(result.keywords))
+    assert all(fillers.isdisjoint(name.split()) for name in concepts)
+    assert concepts["inteligencia artificial"].timestamps == ("00:00:02", "00:00:30")
+    assert concepts["revisión de código"].timestamps == ("00:00:15",)
+    assert result.cues == cues
+
+
+def test_fillers_inside_repeated_phrases_do_not_create_compounds() -> None:
+    cues = [Cue("00:00:01", "El riego pues automático funciona. El riego pues automático ayuda.")]
+    names = {concept.name for concept in concept_mentions(cues)}
+    assert "riego" in names
+    assert "riego automático" not in names
+    assert all("pues" not in name.split() for name in names)
+
+
+def test_descriptive_uses_of_conversational_words_survive_in_compounds() -> None:
+    cues = [Cue("00:00:01", "El texto claro facilita la lectura. El visto bueno autoriza la entrega.")]
+    names = {concept.name for concept in concept_mentions(cues)}
+    assert {"texto claro", "visto bueno"}.issubset(names)
+    assert names.isdisjoint({"claro", "bueno"})
+
+
 def test_concepts_include_compound_terms_with_exact_timestamps() -> None:
     cues = [
         Cue("00:00:01", "Antes de optimizar una base de datos conviene medir consultas lentas."),

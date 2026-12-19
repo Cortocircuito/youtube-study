@@ -11,6 +11,8 @@ from .transcript import seconds_from_timestamp
 
 TOKEN_PATTERN = re.compile(r"[a-záéíóúñü0-9]+(?:[.-][a-záéíóúñü0-9]+)*", re.IGNORECASE)
 PHRASE_BREAK = re.compile(r"[,;:!?…—–]|\s-\s")
+# Filter candidates, not source tokens: removing words would join unrelated spans.
+DISCOURSE_FILLERS = frozenset("eh ehm em mmm pues creo digamos sea oye fíjate bueno claro".split())
 INTERNAL_CONNECTORS = {"de", "del", "para", "sin", "con", "entre", "no"}
 DETERMINERS = {"el", "la", "los", "las", "un", "una", "unos", "unas", "cada"}
 DESCRIPTIVE_ENDING = re.compile(
@@ -161,6 +163,13 @@ def _eligible(candidate: _Candidate, stopwords: set[str]) -> bool:
     tokens = candidate.tokens
     count = candidate.count
     if not tokens or tokens[0] in stopwords or tokens[-1] in stopwords:
+        return False
+    # Keep descriptive endings such as «texto claro» or «visto bueno».
+    if tokens[-1] in {"claro", "bueno"} and len(tokens) > 1:
+        filler_span = tokens[:-1]
+    else:
+        filler_span = tokens
+    if not DISCOURSE_FILLERS.isdisjoint(filler_span):
         return False
     if any(token.isdigit() for token in tokens):
         return False

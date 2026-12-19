@@ -69,6 +69,8 @@ El filtro de ruido sólo afecta al material de estudio. Los cues originales perm
 
 ## Conceptos compuestos
 
+Las muletillas como `pues`, `creo` y `digamos` se excluyen de las palabras clave y de los conceptos sin borrar texto ni unir palabras a ambos lados de la muletilla. `claro` y `bueno` pueden cerrar expresiones como `texto claro` o `visto bueno`. Es una heurística, no una clasificación gramatical.
+
 El formato de análisis v3 extrae candidatos contiguos de una a tres palabras desde unidades informativas. La puntuación combina frecuencia normalizada, distribución temporal y, para frases compuestas, asociación entre sus componentes. Los filtros conservan términos individuales útiles, permiten conectores internos como `de` o `entre` y descartan acciones discursivas genéricas.
 
 `concepts.md`, `concepts.json` y `study.md` recorren la misma lista ordenada de conceptos. Los tres conservan menciones y timestamps; Markdown añade enlaces al video cuando existe `webpage_url`. Los `concept_targets` forman el conjunto cerrado aceptado para calcular precisión. El corpus v2 exige cobertura completa de sus conceptos anotados, precisión temporal completa, precisión conceptual macro superior a `0.96` y redundancia cero.
