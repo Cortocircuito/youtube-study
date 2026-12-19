@@ -28,6 +28,9 @@ class PersistedVideoInfo:
         return {"source_subtitle": self.source_subtitle} if self.source_subtitle is not None else {}
 
 
+STUDY_STATUSES = ("pending", "in_progress", "completed")
+
+
 class LibraryEntry(TypedDict, total=False):
     """Portable entry stored in data/library.json."""
 
@@ -38,5 +41,7 @@ class LibraryEntry(TypedDict, total=False):
     url: str | None
     path: str
     tools: list[str]
+    concepts: list[str]
+    status: str
     created_at: str
     updated_at: str

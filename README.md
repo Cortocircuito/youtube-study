@@ -66,6 +66,20 @@ python app.py show VIDEO_ID
 python app.py rebuild-library
 ```
 
+### Progreso manual
+
+`list` y `show` muestran el estado. Los videos nuevos y los guardados sin estado aparecen como pendientes. Para cambiarlo, elige uno de estos comandos:
+
+```bash
+python app.py status VIDEO_ID in_progress  # En estudio
+python app.py status VIDEO_ID completed    # Completado
+python app.py status VIDEO_ID pending      # Pendiente
+```
+
+Si usaste `--out`, indica el mismo directorio. El progreso solo se guarda en `library.json`. Descargar, reanalizar o exportar no marca un video como estudiado. Al reconstruir la biblioteca se conserva el estado si la entrada anterior es válida. Si pierdes el índice o la entrada está dañada, los subtítulos no permiten recuperar el progreso.
+
+### Eliminar un video
+
 Para eliminar un video local, revisa primero el título y la ruta:
 
 ```bash

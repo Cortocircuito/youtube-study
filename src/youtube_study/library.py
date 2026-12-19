@@ -12,7 +12,7 @@ from typing import Any
 
 from .errors import AppError
 from .metadata import load_persisted_video
-from .models import LibraryEntry, VideoMetadata
+from .models import STUDY_STATUSES, LibraryEntry, VideoMetadata
 from .study_models import ToolMention
 
 
@@ -119,6 +119,12 @@ def _validate_library_entry(value: Any, index: int) -> LibraryEntry:
     tools = value.get("tools", [])
     if not isinstance(tools, list) or any(not isinstance(tool, str) or not tool for tool in tools):
         raise LibraryError(f"{source}: 'tools' debe ser una lista de textos no vacíos")
+    concepts = value.get("concepts", [])
+    if not isinstance(concepts, list) or any(not isinstance(term, str) or not term.strip() for term in concepts):
+        raise LibraryError(f"{source}: 'concepts' debe ser una lista de textos no vacíos")
+    status = value.get("status", "pending")
+    if status not in STUDY_STATUSES:
+        raise LibraryError(f"{source}: 'status' inválido")
     for field in ("created_at", "updated_at"):
         if field in value and (not isinstance(value[field], str) or not value[field]):
             raise LibraryError(f"{source}: '{field}' debe ser texto no vacío")
@@ -131,6 +137,8 @@ def _validate_library_entry(value: Any, index: int) -> LibraryEntry:
         "url": value.get("url"),
         "path": path,
         "tools": list(tools),
+        "concepts": list(concepts),
+        "status": status,
     }
     if "created_at" in value:
         entry["created_at"] = value["created_at"]
@@ -191,11 +199,7 @@ def get_video(path: Path, video_id: str) -> LibraryEntry | None:
     return None
 
 
-def delete_video(videos_dir: Path, video_id: str, *, confirm: bool = False) -> LibraryEntry:
-    """Validate the deletion target; only remove files and index entry on explicit confirmation."""
-    if not video_id or video_id in {".", ".."} or Path(video_id).name != video_id or "\\" in video_id:
-        raise LibraryError("ID de video inválido.")
-    path = library_path_from_videos_dir(videos_dir)
+def _entry_for_update(path: Path, video_id: str) -> tuple[dict[str, Any], LibraryEntry]:
     data, invalid = _read_library(path, preserve_fields=True)
     if invalid:
         raise InvalidLibraryError("La biblioteca contiene entradas inválidas. Ejecuta rebuild-library.")
@@ -204,7 +208,23 @@ def delete_video(videos_dir: Path, video_id: str, *, confirm: bool = False) -> L
         raise LibraryError(f"No existe el video {video_id} en la biblioteca.")
     if len(matches) != 1:
         raise LibraryError(f"ID duplicado: {video_id}. Ejecuta rebuild-library.")
-    video = matches[0]
+    return data, matches[0]
+
+
+def set_video_status(path: Path, video_id: str, status: str) -> None:
+    if status not in STUDY_STATUSES:
+        raise LibraryError(f"Estado de estudio inválido: {status}")
+    data, video = _entry_for_update(path, video_id)
+    video["status"] = status
+    save_library(path, data)
+
+
+def delete_video(videos_dir: Path, video_id: str, *, confirm: bool = False) -> LibraryEntry:
+    """Validate the deletion target; only remove files and index entry on explicit confirmation."""
+    if not video_id or video_id in {".", ".."} or Path(video_id).name != video_id or "\\" in video_id:
+        raise LibraryError("ID de video inválido.")
+    path = library_path_from_videos_dir(videos_dir)
+    data, video = _entry_for_update(path, video_id)
     # Never use the stored path as the deletion target.
     folder = videos_dir / video_id
     if folder.is_symlink() or resolve_video_path(path, video["path"]).resolve() != folder.resolve():
@@ -232,9 +252,10 @@ def _video_entry(
     video_dir: Path,
     library_path: Path,
     tools: list[str],
-    created_at: str,
+    previous: LibraryEntry | None,
     updated_at: str,
 ) -> LibraryEntry:
+    previous = previous or {}
     return {
         "id": metadata.id,
         "title": metadata.title,
@@ -243,7 +264,9 @@ def _video_entry(
         "url": metadata.webpage_url,
         "path": _relative_video_path(library_path, video_dir),
         "tools": tools,
-        "created_at": created_at,
+        "concepts": list(previous.get("concepts", [])),
+        "status": previous.get("status", "pending"),
+        "created_at": previous.get("created_at") or updated_at,
         "updated_at": updated_at,
     }
 
@@ -269,7 +292,7 @@ def upsert_video(path: Path, metadata: VideoMetadata, video_dir: Path, tools: li
         video_dir,
         path,
         [tool.name for tool in tools],
-        (existing.get("created_at") or now) if existing else now,
+        existing,
         now,
     )
     if existing:
@@ -334,7 +357,7 @@ def rebuild_library(path: Path, videos_dir: Path) -> RebuildResult:
                     video_dir,
                     path,
                     _tool_names_from_artifact(video_dir / "tools.json", previous_tools),
-                    previous_entry.get("created_at") or now,
+                    previous_entry,
                     now,
                 )
                 if previous_entry and _same_library_content(previous_entry, entry):

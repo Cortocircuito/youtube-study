@@ -8,7 +8,7 @@ Este archivo es la lista única de prioridades. El funcionamiento actual está e
 - Permitir marcar videos como pendientes, en estudio o completados.
 - Preservar el progreso al reanalizar o reconstruir el índice y mantener compatibilidad con bibliotecas existentes.
 
-Estado: pendiente de implementación. Este documento reúne prioridades y ejecución; no se mantiene otro plan activo en `.pi/plans/`.
+Estado: fase 1 implementada localmente, pendiente de revisión antes de los filtros. Este documento reúne prioridades y ejecución; no se mantiene otro plan activo en `.pi/plans/`.
 
 ### Decisiones y límites
 

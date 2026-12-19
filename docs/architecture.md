@@ -50,6 +50,7 @@ La descarga y la selección entre archivos locales son etapas distintas:
 ## Persistencia y recuperación
 
 - `data/library.json` indexa videos; los artefactos viven en `data/videos/VIDEO_ID/`. El inventario de archivos está en el [README](../README.md#datos-y-archivos-generados).
+- `status` modifica solo el estado manual en `library.json`, sin reordenar entradas. Las entradas antiguas se leen con `status: pending` y `concepts: []` sin migración ni escritura. Son campos opcionales del índice, no cambios de formato del análisis. La reconstrucción conserva el progreso de entradas válidas, pero no puede deducirlo de los artefactos.
 - `info.json` conserva metadata, selección de subtítulos y versión del análisis.
 - La generación calcula un `AnalysisResult` y renderiza los artefactos en staging antes de publicarlos.
 - La publicación es atómica **por archivo**, no para el conjunto. Una interrupción puede dejar generaciones mezcladas; se completa repitiendo el comando.

@@ -13,12 +13,15 @@ from .library import (
     list_videos,
     rebuild_library,
     resolve_video_path,
+    set_video_status,
 )
+from .models import STUDY_STATUSES
 from .search import SearchResult, search_library
 from .service import analyze_existing, export_study, process_video
 
 DEFAULT_LANGUAGES = "es-419,es,es-orig"
 DEFAULT_OUTPUT = "data/videos"
+STATUS_LABELS = {"pending": "pendiente", "in_progress": "en estudio", "completed": "completado"}
 
 
 def format_duration(seconds: int | float | None) -> str:
@@ -42,6 +45,7 @@ def print_video_list(videos_dir: Path) -> None:
         tools = ", ".join(video.get("tools") or []) or "sin herramientas"
         print(f"{video.get('id')} | {format_duration(video.get('duration'))} | {video.get('title')}")
         print(f"  Canal: {video.get('channel') or 'N/D'}")
+        print(f"  Estado: {STATUS_LABELS[video['status']]}")
         print(f"  Herramientas: {tools}")
         print(f"  Ruta: {video.get('path')}")
 
@@ -53,6 +57,7 @@ def print_video_detail(videos_dir: Path, video_id: str) -> None:
         raise VideoDataError(f"No existe el video {video_id} en la biblioteca.")
     print(f"ID: {video.get('id')}")
     print(f"Título: {video.get('title')}")
+    print(f"Estado: {STATUS_LABELS[video['status']]}")
     print(f"Canal: {video.get('channel') or 'N/D'}")
     print(f"Duración: {format_duration(video.get('duration'))}")
     print(f"URL: {video.get('url') or 'N/D'}")
@@ -130,6 +135,11 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("video_id")
     add_output_option(show)
 
+    status = sub.add_parser("status", help="Cambiar el estado de estudio de un video")
+    status.add_argument("video_id")
+    status.add_argument("status", choices=STUDY_STATUSES)
+    add_output_option(status)
+
     delete = sub.add_parser("delete", help="Previsualizar o eliminar un video local", allow_abbrev=False)
     delete.add_argument("video_id")
     delete.add_argument("--yes", action="store_true", help="Eliminar toda la carpeta y la entrada de biblioteca")
@@ -183,6 +193,9 @@ def run(argv: list[str]) -> int:
         print_video_list(Path(args.out))
     elif args.command == "show":
         print_video_detail(Path(args.out), args.video_id)
+    elif args.command == "status":
+        set_video_status(library_path_from_videos_dir(Path(args.out)), args.video_id, args.status)
+        print(f"{args.video_id} | Estado: {STATUS_LABELS[args.status]}")
     elif args.command == "delete":
         videos_dir = Path(args.out)
         video = delete_video(videos_dir, args.video_id, confirm=args.yes)
