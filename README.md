@@ -4,12 +4,13 @@ Aplicación local para estudiar videos de YouTube a partir de sus subtítulos, s
 
 ## Qué hace
 
-- Descarga subtítulos con `yt-dlp` y elige de forma preferente español manual, español automático original, traducción solicitada, inglés y un fallback controlado.
+- Descarga subtítulos con `yt-dlp`. Si detecta español o inglés como idioma original, solicita una pista de ese idioma; en otros casos usa los idiomas solicitados.
 - Limpia subtítulos VTT, elimina solapamientos cercanos y reconstruye unidades legibles conservando los rangos exactos del texto fuente.
 - Excluye del material de estudio ruido inequívoco de producción y penaliza muletillas sin borrar contenido de la transcripción.
 - Genera resúmenes extractivos deduplicados, conceptos, preguntas respondidas, flashcards, guía de estudio, un Markdown consolidado y CSV para Anki.
 - Conserva la procedencia exacta de las respuestas por fragmento y añade referencias al instante del video en resúmenes, preguntas, tarjetas y Anki.
-- Mantiene una biblioteca local y permite listar, consultar, buscar, reanalizar y exportar videos.
+- Permite listar, consultar, buscar, reanalizar y exportar videos guardados, marcar el progreso de estudio y eliminar videos locales con confirmación.
+- Muestra un resumen sin guardar el video en la biblioteca con `--temporary`.
 - Clasifica hallazgos como herramienta, protocolo, modelo, servicio o candidato heurístico.
 - Genera todos los artefactos en staging y los reemplaza de forma atómica por archivo, sin modificar los subtítulos originales.
 
@@ -162,13 +163,6 @@ El script valida el CLI, formato, lint, compilación, tests y una cobertura mín
 | [Reglas para agentes](AGENTS.md) | Restricciones y validación al modificar el repositorio |
 | [Trabajo pendiente](PLAN.md) | Prioridades y fases del único plan activo |
 | [Skill de resumen](.pi/skills/video-study-summary/SKILL.md) | Instrucciones para que un agente resuma materiales de un video elegido |
-
-### Notas de investigación
-
-Se conservan como material de consulta, no como requisitos, dependencias ni instrucciones de instalación de YouTube Study. Sus herramientas externas y afirmaciones pueden requerir una nueva verificación antes de usarlas:
-
-- [Control de agentes desde el móvil en Xubuntu](research/guia-control-movil-xubuntu.md): configuración personal de acceso remoto, independiente de la aplicación.
-- [Harness engineering y plataformas](research/harness-engineering-plataformas-y-futuro.md): síntesis fechada sobre agentes y criterios de diseño; no describe la arquitectura implementada aquí.
 
 ## Integración continua
 
