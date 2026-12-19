@@ -53,7 +53,7 @@ def _backup_invalid_library(path: Path) -> Path:
     return backup
 
 
-def _read_library(path: Path) -> tuple[dict[str, Any], list[str]]:
+def _read_library(path: Path, *, preserve_fields: bool = False) -> tuple[dict[str, Any], list[str]]:
     try:
         if not path.exists() or path.stat().st_size == 0:
             return _empty_library(), []
@@ -76,7 +76,8 @@ def _read_library(path: Path) -> tuple[dict[str, Any], list[str]]:
     invalid_entries: list[str] = []
     for index, video in enumerate(videos):
         try:
-            valid_videos.append(_validate_library_entry(video, index))
+            entry = _validate_library_entry(video, index)
+            valid_videos.append(video if preserve_fields else entry)
         except LibraryError as exc:
             invalid_entries.append(str(exc))
     return {**data, "videos": valid_videos}, invalid_entries
@@ -188,6 +189,42 @@ def get_video(path: Path, video_id: str) -> LibraryEntry | None:
         if video.get("id") == video_id:
             return video
     return None
+
+
+def delete_video(videos_dir: Path, video_id: str, *, confirm: bool = False) -> LibraryEntry:
+    """Validate the deletion target; only remove files and index entry on explicit confirmation."""
+    if not video_id or video_id in {".", ".."} or Path(video_id).name != video_id or "\\" in video_id:
+        raise LibraryError("ID de video inválido.")
+    path = library_path_from_videos_dir(videos_dir)
+    data, invalid = _read_library(path, preserve_fields=True)
+    if invalid:
+        raise InvalidLibraryError("La biblioteca contiene entradas inválidas. Ejecuta rebuild-library.")
+    matches = [item for item in data["videos"] if item["id"] == video_id]
+    if not matches:
+        raise LibraryError(f"No existe el video {video_id} en la biblioteca.")
+    if len(matches) != 1:
+        raise LibraryError(f"ID duplicado: {video_id}. Ejecuta rebuild-library.")
+    video = matches[0]
+    # Never use the stored path as the deletion target.
+    folder = videos_dir / video_id
+    if folder.is_symlink() or resolve_video_path(path, video["path"]).resolve() != folder.resolve():
+        raise LibraryError(f"Ruta de video no segura o incompatible con --out: {folder}")
+    if not confirm:
+        return video
+
+    try:
+        shutil.rmtree(folder)
+    except FileNotFoundError:
+        if folder.exists():
+            raise
+    data["videos"].remove(video)
+    try:
+        save_library(path, data)
+    except (LibraryError, OSError) as exc:
+        raise LibraryError(
+            "Carpeta eliminada, pero no se pudo actualizar la biblioteca; repite delete con --yes."
+        ) from exc
+    return video
 
 
 def _video_entry(

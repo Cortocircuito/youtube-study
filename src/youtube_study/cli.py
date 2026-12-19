@@ -5,7 +5,14 @@ import sys
 from pathlib import Path
 
 from .errors import AppError, VideoDataError
-from .library import get_video, library_path_from_videos_dir, list_videos, rebuild_library, resolve_video_path
+from .library import (
+    delete_video,
+    get_video,
+    library_path_from_videos_dir,
+    list_videos,
+    rebuild_library,
+    resolve_video_path,
+)
 from .search import SearchResult, search_library
 from .service import analyze_existing, export_study, process_video
 
@@ -117,6 +124,11 @@ def build_parser() -> argparse.ArgumentParser:
     show.add_argument("video_id")
     add_output_option(show)
 
+    delete = sub.add_parser("delete", help="Previsualizar o eliminar un video local", allow_abbrev=False)
+    delete.add_argument("video_id")
+    delete.add_argument("--yes", action="store_true", help="Eliminar toda la carpeta y la entrada de biblioteca")
+    add_output_option(delete)
+
     rebuild = sub.add_parser("rebuild-library", help="Reconstruir la biblioteca desde videos locales")
     add_output_option(rebuild)
 
@@ -157,6 +169,14 @@ def run(argv: list[str]) -> int:
         print_video_list(Path(args.out))
     elif args.command == "show":
         print_video_detail(Path(args.out), args.video_id)
+    elif args.command == "delete":
+        videos_dir = Path(args.out)
+        video = delete_video(videos_dir, args.video_id, confirm=args.yes)
+        print(f"{video.get('title', args.video_id)} | {videos_dir / args.video_id}")
+        if args.yes:
+            print("Video eliminado de la biblioteca y del disco local.")
+        else:
+            print("Vista previa. Para borrar toda la carpeta y la entrada de biblioteca, repite con --yes.")
     elif args.command == "rebuild-library":
         videos_dir = Path(args.out)
         result = rebuild_library(library_path_from_videos_dir(videos_dir), videos_dir)

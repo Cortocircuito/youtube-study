@@ -57,6 +57,15 @@ python app.py show VIDEO_ID
 python app.py rebuild-library
 ```
 
+Para eliminar un video local, revisa primero el título y la ruta:
+
+```bash
+python app.py delete VIDEO_ID         # Vista previa, no modifica nada
+python app.py delete VIDEO_ID --yes   # Borrado definitivo
+```
+
+`--yes` elimina **toda la carpeta del video**, incluidos archivos añadidos a mano, y su entrada de biblioteca. No afecta al video en YouTube. Si usaste `--out`, indica el mismo directorio en ambos comandos. Si la carpeta ya no existe, el comando confirmado quita la entrada restante. Si falla la actualización del índice tras borrar la carpeta, corrige el error y repite el comando.
+
 Búsqueda, reanálisis y exportación:
 
 ```bash
