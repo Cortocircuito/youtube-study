@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .errors import AppError, VideoDataError
 from .library import (
@@ -116,6 +117,11 @@ def build_parser() -> argparse.ArgumentParser:
     add_output_option(study)
     study.add_argument("--force-download", action="store_true", help="Volver a descargar subtítulos aunque ya existan")
     study.add_argument("--quiet", action="store_true", help="Reducir la salida de yt-dlp")
+    study.add_argument(
+        "--temporary",
+        action="store_true",
+        help="Mostrar el resumen sin guardar el video en la biblioteca (ignora --out)",
+    )
 
     list_cmd = sub.add_parser("list", help="Listar videos guardados")
     add_output_option(list_cmd)
@@ -159,6 +165,14 @@ def run(argv: list[str]) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "study":
+        if args.temporary:
+            # The library lives one level above the videos directory. Isolate both.
+            with TemporaryDirectory(prefix="youtube-study-") as root:
+                video_dir = process_video(
+                    args.url, Path(root) / "videos", args.lang, force_download=args.force_download, quiet=True
+                )
+                print((video_dir / "summary.md").read_text(encoding="utf-8"), end="")
+            return 0
         video_dir = process_video(
             args.url, Path(args.out), args.lang, force_download=args.force_download, quiet=args.quiet
         )

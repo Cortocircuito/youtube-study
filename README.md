@@ -39,6 +39,15 @@ python app.py "https://www.youtube.com/watch?v=Yj51wXMwFwE"
 python app.py study "URL" --lang "es-419,es" --out data/videos
 ```
 
+Para una consulta puntual sin añadir el video a la biblioteca:
+
+```bash
+python app.py "URL" --temporary
+python app.py study "URL" --temporary --lang es
+```
+
+El modo temporal imprime el resumen en Markdown en la terminal. Descarga y procesa el video en una carpeta temporal con su propio índice, incluso si ya tienes el video guardado. Ignora `--out` y reduce la salida de `yt-dlp`. Al finalizar, incluso con un error o Ctrl+C, elimina los materiales temporales. Si quieres conservar solo el resumen, redirige la salida con `> resumen.md`.
+
 Opciones de descarga:
 
 ```bash
