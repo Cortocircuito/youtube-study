@@ -1,6 +1,6 @@
 # Trabajo pendiente
 
-Este archivo es la lista única de prioridades. El funcionamiento actual está en el [README](README.md) y las decisiones técnicas en [arquitectura](docs/architecture.md).
+**Siguiente paso:** revisar el contrato de progreso publicado en `c8950df` antes de iniciar la [fase 2: filtros](#fase-2--indexación-de-conceptos-y-filtros). Consultar solo [decisiones y límites](#decisiones-y-límites) y la fase correspondiente hasta su pausa. Para otras prioridades, ir a [Después](#después).
 
 ## Siguiente entrega: biblioteca y progreso de estudio
 
@@ -8,7 +8,7 @@ Este archivo es la lista única de prioridades. El funcionamiento actual está e
 - Permitir marcar videos como pendientes, en estudio o completados.
 - Preservar el progreso al reanalizar o reconstruir el índice y mantener compatibilidad con bibliotecas existentes.
 
-Estado: fase 1 implementada localmente, pendiente de revisión antes de los filtros. Este documento reúne prioridades y ejecución; no se mantiene otro plan activo en `.pi/plans/`.
+Este documento reúne prioridades y ejecución; no se mantiene otro plan activo en `.pi/plans/`.
 
 ### Decisiones y límites
 

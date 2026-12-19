@@ -21,22 +21,21 @@ app.py → cli.py → service.py
 
 ## Responsabilidades
 
-Todos los módulos siguientes están en `src/youtube_study/`.
+Empieza por la fila de la tarea. Los módulos están en `src/youtube_study/` y las pruebas en `tests/`. Consulta el [flujo principal](#flujo-principal) si el cambio cruza etapas.
 
-| Módulo | Responsabilidad |
-|---|---|
-| `cli.py`, `errors.py` | Argumentos, presentación y errores esperables sin traceback |
-| `service.py` | Orquestación de descarga, análisis, exportación e indexación |
-| `downloader.py` | Adaptación a yt-dlp, inventario y selección de subtítulos |
-| `metadata.py`, `models.py` | Validación de metadata y contratos de persistencia |
-| `transcript.py`, `text_units.py` | Limpieza y reconstrucción de texto con evidencia |
-| `analyzer.py`, `concepts.py` | Ideas, conceptos, preguntas y tarjetas heurísticas |
-| `study_models.py` | Resultado estructurado, evidencia y versión de análisis |
-| `tool_catalog.py`, `tool_catalog.json` | Catálogo versionado de herramientas y aliases |
-| `exporter.py` | Markdown, JSON, transcripciones y Anki |
-| `artifacts.py` | Staging y reemplazo atómico por archivo |
-| `library.py`, `search.py` | Índice JSON y búsqueda textual local |
-| `quality.py` | Evaluación sobre corpus sanitizado |
+| Tarea | Módulos de entrada | Pruebas de referencia |
+|---|---|---|
+| Comandos, errores y modo temporal | `cli.py`, `errors.py` | `test_cli.py`, `test_temporary.py` |
+| Biblioteca, progreso y borrado | `library.py`, `models.py` · [persistencia](#persistencia-y-recuperación) | `test_library.py`, `test_status.py`, `test_delete.py` |
+| Búsqueda en transcripciones | `search.py` | `test_search.py` |
+| Generación e indexación | `service.py` | `test_pipeline.py` |
+| [Descarga y selección](#descarga-y-selección) | `downloader.py`, `metadata.py` | `test_downloader.py`, `test_metadata.py` |
+| Subtítulos y unidades de texto | `transcript.py`, `text_units.py` | `test_transcript.py`, `test_text_units.py` |
+| Ideas, conceptos, preguntas y tarjetas | `analyzer.py`, `concepts.py` | `test_analyzer.py` |
+| Herramientas y alias | `tool_catalog.py`, `tool_catalog.json` | `test_analyzer.py` |
+| [Evidencia](#evidencia-y-límites) y formato de análisis | `study_models.py` | `test_study_models.py` |
+| Exportación y publicación | `exporter.py`, `artifacts.py` | `test_exporter.py`, `test_artifacts.py` |
+| [Evaluación](quality.md) | `quality.py` | `test_quality.py`, `test_quality_corpus.py` |
 
 ## Descarga y selección
 

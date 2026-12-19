@@ -2,12 +2,17 @@
 
 Aplicación Python local para estudiar videos mediante subtítulos y análisis extractivo, sin requerir servicios de IA.
 
-## Antes de cambiar código
+## Contexto según la tarea
 
-- Uso e instalación: [README.md](README.md).
-- Flujo, módulos y persistencia: [docs/architecture.md](docs/architecture.md).
-- Evaluación y fixtures: [docs/quality.md](docs/quality.md).
-- Trabajo pendiente: [PLAN.md](PLAN.md). No mantener otra lista de prioridades aquí.
+Elige una entrada, no leas toda la tabla de destinos. Busca el encabezado y lee solo esa sección. Si basta para responder, detente. Para cambiar código, sigue desde ahí a la función afectada y sus pruebas; amplía solo para resolver una dependencia o duda concreta.
+
+| Tarea | Punto de entrada |
+|---|---|
+| Instalar o usar el CLI | [Instalación](README.md#requisitos-e-instalación) o [uso](README.md#uso) |
+| Estudiar o resumir un video | [Skill de resumen](.pi/skills/video-study-summary/SKILL.md) |
+| Corregir o modificar código | [Mapa por tarea](docs/architecture.md#responsabilidades) |
+| Evaluar heurísticas o añadir fixtures | [Métricas](docs/quality.md#métricas) o [añadir un caso](docs/quality.md#añadir-un-caso) |
+| Retomar trabajo pendiente | [Fase activa](PLAN.md#trabajo-pendiente); las prioridades solo se mantienen allí |
 
 ## Reglas esenciales
 
@@ -22,13 +27,10 @@ Aplicación Python local para estudiar videos mediante subtítulos y análisis e
 - Incrementar `ANALYSIS_FORMAT_VERSION` ante cambios incompatibles en artefactos y permitir regeneración local mediante `analyze`.
 - Preferir módulos pequeños en `src/youtube_study/`.
 - Usar fixtures pequeños: las pruebas no deben descargar videos, leer datos reales de `data/`, usar servicios de IA, API keys o red.
-- Después de cambiar Python, ejecutar `./scripts/check.sh`; no reducir el umbral global de cobertura.
 - Ejecutar planes por fases cortas, con un máximo de cinco pasos antes de pausar.
 
 ## Validación
 
-```bash
-./scripts/check.sh
-```
+Después de cambiar Python, ejecutar `./scripts/check.sh` completo aunque solo se hayan consultado pruebas específicas. No reducir el umbral global de cobertura.
 
 Para cambios exclusivamente documentales, comprobar enlaces, rutas, comandos descritos y `git diff --check`; no es necesario repetir pruebas de Python sin cambios funcionales.

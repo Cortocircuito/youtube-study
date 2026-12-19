@@ -1,86 +1,44 @@
 ---
 name: video-study-summary
-description: Creates clean, study-friendly summaries from youtube-study materials. Use when the user asks to study or summarize a video. If no video ID, URL, or explicit video path is provided, ask which saved video they want before reading study files.
+description: "Trigger: estudiar o resumir un video de YouTube. Si falta ID, URL o ruta explícita, pregunta qué video usar antes de leer materiales."
+license: MIT
+metadata:
+  version: "1.1"
 ---
 
-# Video Study Summary
+## Activation Contract
 
-Use this skill when the user asks to study a YouTube video or wants a clean summary of generated study materials.
+Usa esta guía para elaborar apuntes en español a partir de materiales de YouTube Study, no para administrar la biblioteca ni modificar el analizador.
 
-## Goal
+## Hard Rules
 
-Transform noisy transcript-based outputs into a clear, useful study note in Spanish.
+- No leas materiales antes de identificar el video. No sobrescribas archivos para redactar el resumen sin petición explícita.
+- Usa fragmentos limitados. No leas transcripciones, VTT ni materiales completos sin solicitud explícita.
+- No inventes detalles. Indica ambigüedades y atribuye opiniones al autor. En preguntas y tarjetas conserva respuesta extractiva, timestamp y fragmento fuente; nunca uses respuestas de relleno.
 
-## Selección del video
+## Decision Gates
 
-1. Si el usuario proporciona un `VIDEO_ID`, URL o ruta explícita, úsalo.
-2. Si no indica video, **pregunta primero qué video quiere resumir**. No leas archivos de estudio ni generes un resumen hasta recibir la respuesta.
-3. Para ayudarle a elegir, ejecuta `python app.py list` y presenta los videos disponibles con su ID y título. Si la biblioteca está vacía, indícale que primero debe analizar un video con `python app.py "URL"`.
-4. Si el usuario responde con un título ambiguo, pide el `VIDEO_ID` exacto o confirma una única coincidencia.
+| Situación | Acción |
+|---|---|
+| Falta ID, URL o ruta | Pregunta primero. Si necesita elegir, usa `python app.py list` y muestra ID y título. Si está vacía, solicita una URL. Confirma los títulos ambiguos. |
+| Video guardado | Reutiliza sus materiales sin volver a descargarlo. |
+| URL nueva sin preferencia de guardado | Aclara si quiere resumen temporal, resumen guardado o solo guardar materiales. |
+| Consulta temporal | Usa `python app.py "URL" --temporary` y limita la salida consultada. El comando limpia sus archivos al terminar: no busques después el video en la biblioteca ni lo guardes sin permiso. |
+| Guardar | Usa `python app.py "URL"`. Si solo pidió guardar, confirma la ruta y termina. |
 
-## Inputs
+## Execution Steps
 
-Con el video seleccionado, prefiere estos archivos en este orden:
+Para materiales guardados, parte de `data/videos/VIDEO_ID/` o de la ruta indicada. **Detente cuando puedas responder con evidencia suficiente**; los niveles no son una lista obligatoria.
 
-1. `data/videos/<VIDEO_ID>/info.json`
-2. `data/videos/<VIDEO_ID>/summary.md`
-3. `data/videos/<VIDEO_ID>/study-guide.md`
-4. `data/videos/<VIDEO_ID>/tools.md`
-5. `data/videos/<VIDEO_ID>/concepts.md`
+1. Identifica título, canal e idioma en los campos pertinentes de `info.json`.
+2. Para una visión general, consulta ideas y encabezados de `summary.md`. En directos largos, selecciona bloques de distintas partes del video.
+3. Si falta contexto, elige `study-guide.md` para repaso, `concepts.md` para términos o `tools.md` para herramientas. No abras los tres por defecto.
+4. Para verificar una afirmación dudosa o un ejemplo concreto, busca el término en `transcript.txt` con contexto limitado. Si no hay evidencia suficiente, declara el límite.
 
-Avoid reading full long transcripts unless the user explicitly asks. For long files, read bounded sections or use search/context snippets.
+## Output Contract
 
-## Style
+Usa por defecto «Resumen — título», una introducción breve, secciones temáticas, conceptos clave con definiciones sencillas y «En una frase». Conserva términos técnicos, explica la jerga y elimina saludos, bromas, repeticiones y ruido. Añade timestamps solo cuando ayuden. Si procede, ofrece un único siguiente paso: glosario, preguntas, tarjetas, mapa mental o guía práctica.
 
-Write in Spanish, concise but useful. Use a clean study format, not a raw transcript dump.
+## References
 
-Use this structure by default:
-
-```markdown
-# Resumen — <título corto>
-
-El video trata sobre <tema central en 2-4 líneas>.
-
-## 1. Tema central
-<explicación clara>
-
-## 2. Concepto importante
-<explicación>
-
-## 3. Otro concepto importante
-<explicación>
-
-...
-
-## Conceptos clave para memorizar
-
-- **Concepto:** definición breve.
-- **Concepto:** definición breve.
-
-## En una frase
-
-> <idea principal del video>
-```
-
-## Rules
-
-- Remove filler, stream noise, music, greetings, jokes, repeated words, and transcript artifacts.
-- Preserve the important technical concepts.
-- Explain jargon in simple terms.
-- Group related ideas instead of following every timestamp mechanically.
-- Mention timestamps only when useful, not in every bullet.
-- If the generated `summary.md` is noisy, synthesize from multiple generated files.
-- Keep the final answer directly useful for studying.
-- Basa el resumen en los materiales consultados; si falta evidencia o hay ambigüedad, indícalo en vez de completar con suposiciones.
-- Si generas preguntas o flashcards, conserva respuesta extractiva, timestamp y fragmento fuente; no uses respuestas placeholder.
-- No sobrescribas los artefactos generados para redactar el resumen, salvo petición explícita del usuario.
-
-## Optional follow-ups
-
-After the summary, offer one next study action only if appropriate:
-
-- glosario
-- preguntas de comprensión
-- flashcards
-- mapa mental
-- guía práctica
+[Uso del CLI](../../../README.md#uso) si necesitas comprobar opciones.
